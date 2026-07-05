@@ -1,0 +1,57 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ task ? 'Editar Tarea' : 'Nueva Tarea' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-item>
+    <ion-label position="floating">Título *</ion-label>
+    <ion-input 
+      type="text" 
+      [(ngModel)]="title" 
+      placeholder="Ingresa el título de la tarea">
+    </ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="floating">Descripción</ion-label>
+    <ion-textarea 
+      [(ngModel)]="description" 
+      placeholder="Ingresa una descripción detallada"
+      rows="4">
+    </ion-textarea>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="floating">Estado</ion-label>
+    <ion-select [(ngModel)]="status">
+      <ion-select-option [value]="TaskStatus.PENDING">Pendiente</ion-select-option>
+      <ion-select-option [value]="TaskStatus.COMPLETED">Completada</ion-select-option>
+      <ion-select-option [value]="TaskStatus.POSTPONED">Pospuesta</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="floating">Fecha de vencimiento</ion-label>
+    <ion-datetime 
+      [(ngModel)]="dueDate" 
+      presentation="date-time"
+      max="2050-12-31T23:59:59">
+    </ion-datetime>
+  </ion-item>
+
+  <div class="action-buttons">
+    <ion-button expand="block" (click)="dismiss()" fill="outline">
+      Cancelar
+    </ion-button>
+    <ion-button expand="block" (click)="save()" [disabled]="!title.trim()">
+      {{ task ? 'Actualizar' : 'Crear' }}
+    </ion-button>
+  </div>
+</ion-content>

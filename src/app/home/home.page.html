@@ -1,0 +1,146 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Gestor de Tareas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleUpcomingView()">
+        <ion-icon slot="icon-only" name="calendar"></ion-icon>
+        <ion-badge *ngIf="upcomingTasks.length > 0" color="danger" style="position: absolute; top: 0; right: 0;">
+          {{ upcomingTasks.length }}
+        </ion-badge>
+      </ion-button>
+      <ion-button (click)="openTaskModal()">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Gestor de Tareas</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Vista de próximas a vencer -->
+  <div *ngIf="showUpcoming" class="upcoming-section">
+    <div class="section-header">
+      <h2>Próximas a vencer (48 horas)</h2>
+      <ion-button fill="clear" (click)="toggleUpcomingView()">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </div>
+    
+    <div *ngIf="upcomingTasks.length === 0" class="empty-state">
+      <p>No hay tareas próximas a vencer</p>
+    </div>
+    
+    <ion-card *ngFor="let task of upcomingTasks" [class.overdue]="isOverdue(task.dueDate)">
+      <ion-card-header>
+        <ion-card-subtitle>
+          <ion-badge [color]="getStatusColor(task.status)">
+            {{ getStatusLabel(task.status) }}
+          </ion-badge>
+          <span *ngIf="task.dueDate" class="due-date">
+            <ion-icon name="time"></ion-icon>
+            {{ formatDate(task.dueDate) }}
+          </span>
+        </ion-card-subtitle>
+        <ion-card-title>{{ task.title }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>{{ task.description || 'Sin descripción' }}</p>
+        <div class="card-actions">
+          <ion-button size="small" fill="outline" (click)="openTaskModal(task)">
+            Editar
+          </ion-button>
+          <ion-button size="small" fill="outline" color="danger" (click)="deleteTask(task)">
+            Eliminar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Vista principal de tareas -->
+  <div *ngIf="!showUpcoming">
+    <!-- Búsqueda -->
+    <ion-searchbar 
+      [(ngModel)]="searchQuery" 
+      (ionInput)="onSearchChange($event)"
+      placeholder="Buscar tareas...">
+    </ion-searchbar>
+
+    <!-- Filtros -->
+    <ion-segment [(ngModel)]="selectedFilter" (ionChange)="onFilterChange($event)">
+      <ion-segment-button value="all">
+        <ion-label>Todas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="pending">
+        <ion-label>Pendientes</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="completed">
+        <ion-label>Completadas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="postponed">
+        <ion-label>Pospuestas</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <!-- Lista de tareas -->
+    <div *ngIf="filteredTasks.length === 0" class="empty-state">
+      <ion-icon name="create" size="large"></ion-icon>
+      <p *ngIf="tasks.length === 0">No tienes tareas. ¡Crea una nueva!</p>
+      <p *ngIf="tasks.length > 0">No se encontraron tareas con los filtros actuales.</p>
+    </div>
+
+    <ion-card *ngFor="let task of filteredTasks" [class.overdue]="isOverdue(task.dueDate)">
+      <ion-card-header>
+        <ion-card-subtitle>
+          <ion-badge [color]="getStatusColor(task.status)">
+            {{ getStatusLabel(task.status) }}
+          </ion-badge>
+          <span *ngIf="task.dueDate" class="due-date">
+            <ion-icon name="time"></ion-icon>
+            {{ formatDate(task.dueDate) }}
+          </span>
+        </ion-card-subtitle>
+        <ion-card-title>{{ task.title }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>{{ task.description || 'Sin descripción' }}</p>
+        <p class="audit-info">
+          Creado: {{ formatDate(task.createdAt) }} | Por: {{ task.createdBy }}
+        </p>
+        <div class="card-actions">
+          <ion-button size="small" fill="outline" (click)="openTaskModal(task)">
+            <ion-icon slot="start" name="create"></ion-icon>
+            Editar
+          </ion-button>
+          <ion-button 
+            *ngIf="task.status !== TaskStatus.COMPLETED" 
+            size="small" 
+            fill="outline" 
+            color="success"
+            (click)="changeTaskStatus(task, TaskStatus.COMPLETED)">
+            <ion-icon slot="start" name="checkmark"></ion-icon>
+            Completar
+          </ion-button>
+          <ion-button 
+            *ngIf="task.status !== TaskStatus.POSTPONED" 
+            size="small" 
+            fill="outline" 
+            color="warning"
+            (click)="changeTaskStatus(task, TaskStatus.POSTPONED)">
+            <ion-icon slot="start" name="time"></ion-icon>
+            Pospuesta
+          </ion-button>
+          <ion-button size="small" fill="outline" color="danger" (click)="deleteTask(task)">
+            <ion-icon slot="start" name="trash"></ion-icon>
+            Eliminar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>
